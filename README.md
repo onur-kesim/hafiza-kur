@@ -697,6 +697,27 @@ işaretçisi dahil). En önemlileri:
   `KONULAR.md`/`SAKLAMA_PLANI.md`/`.hafizarc` MÜHÜRSÜZ düzenlenirse zincir doğrulanamaz ⇒ kayıt SAYILMAZ (ÖLÇÜLDÜ: `[H0] MÜHÜRSÜZ` + `[H14] ILERIDE`
   FAIL geri gelir; `muhur "gerekçe"` sonrası UYARI döner — `devral` triyajı bunu söyler). Ölçüm: `faz0/h14_devralma_mutanti.py` (6 hal, 5 sabotaj M-DV1…M-DV5; tabanda KIRMIZI, düzeltmede YEŞİL).
 
+- **Tersine dönüş: kararın TERSİ de görünür (8 Ara 2026, Onur kilitleri AÇIK1 şık A · AÇIK2 şık A · AÇIK3 yalnız H12 · AÇIK4 sınır kalır).** Ölçüm
+  (Cowork O18, kör okuma, 8 ADR ekili: a PG→SQLite `--yerine`'li · b KİLİT BEKLİYOR · c ertelendi · d kabul etiketli taslak · e REST v1 + "REST v1 yerine
+  GraphQL" ikisi `kabul`, işaretsiz · f kontrol): `kur`+`karar` yolunda 6/12 (6'sı BOŞ doğru), kontrol vakası f **0/2** — `kararlar/` derlenmiş canlıya HİÇ
+  girmiyordu; `devral` + `docs/ADR` yolunda 10/12, d 2/2 yanlış, e'nin doğrusu motordan değil BAŞLIKTAN geliyordu. Düzeltme ÜÇ kalem, HER BİRİ AYRI MUTANT:
+  **K1** `kur` projesinin `kararlar/` dizini (`0000-DIZIN.md` HARİÇ) mevcut `karar-kaynagi` bloğunun (P1/P4 yolu; ikinci mekanizma YOK) kaynağıdır;
+  `.hafizarc`'ta `"karar_dizini": ""` kayıtlı eski `kur` projeleri de `kararlar/` doluysa taranır (bayt değişmez, boş kayıt yeniden yazılmaz);
+  `docs/ADR` projesinde blok ESKİ motorla BAYT AYNIDIR (altın küme FARK YOK + mutant K1c). **K2** aynı konuda >1 GECERLI ⇒ blokta
+  `CAKISMA ADAYI: konu <k> — <dosya1>, <dosya2> ikisi de GECERLI; yenisi eskisini yerine-gecti diye isaretlemedi (motor hangisinin otorite oldugunu
+  KARARLASTIRMAZ)` + `kapi` **H22** UYARISI (yalnız N kanalı; çıkış kodu DEĞİŞMEZ; H18-H21 kalıbı). **Neden yeni numara (H22), H11 alt-bölmesi değil:**
+  H11 karar BÜTÜNLÜĞÜ kapısıdır, bölme mutantları ve altın küme o parçaya bağlı; H22 ona dokunmadan eklenir. Konu anahtarı `kararlar/` frontmatter'ında
+  `konu:`, docs/ADR'de `**Konu:**`/`Konu:`/`Topic:` (durum anahtarıyla AYNI esneklik, ilk 30 satır); `slug` ile karşılaştırılır. Konu alanı OLMAYAN GECERLI
+  karar çakışmayı ele VERMEZ: TEK `CAKISMA OLCULEMEDI: <n> GECERLI kararda konu alani yok` satırı (blokta VE `kapi` H22'de). **K3** H12: karar dizinindeki
+  EN YENİ ADR canlı dosyadan YENİYSE `[H12] CANLI BAYAT: karar dizininde derlenmemis ADR var (<dosya>, <tarih>; kaynak: git son commit | mtime) — derle`
+  (mevcut H12 FAIL kanalı; yeni çıkış kodu YOK). Zaman: izlenen ve çalışma ağacı temiz dosyada `git log` son commit, aksi halde mtime (git yoksa tümü mtime;
+  mtime-mtime karşılaştırmasında 2 sn tolerans). `derle` canlıyı yeniden yazınca (canlı mtime ADR'yi geçer) SUSAR. **Sınırlar (gizlenmez):**
+  **(d) gövdesi "TASLAK — henüz karar değil" diyen ama `durum: kabul` taşıyan ADR GECERLİ sayılır — kod DEĞİŞMEDİ** (motor yalnız durum satırını sınıflar,
+  anlamı ölçmez) · çakışma ancak konu alanı OLAN kararlar arasında ölçülür, farklı konu adıyla yazılmış aynı karar yakalanmaz · H12 ADR kolu ADR
+  commit'inin canlıdan SONRA olmasına bakar: canlı derlendikten sonra yalnız yazım düzeltmesi olan bir ADR commit'i de `derle` ister · `derle` fragman yokken
+  canlıya dokunmaz (önce `not`) · eski `kur` projesinde `0000-DIZIN.md` durum değişince bayatlar (ölçüldü, DEĞİŞMEDİ). Kapı: `faz0/tersine_donus_mutanti.py`
+  (11 vaka, 6 sabotaj: M-TD1 · M-TD2a/b/c · M-TD3a/b; her biri YALNIZ kendi vakalarında kırmızı; eski motor `git show 04017a63` SHA256 pinli ⇒ CI'da
+  `fetch-depth: 0`).
 - **H14 büyük projede git'e yolları PARÇALI sorar (6 Eki 2026).** mozilla/fxa kopyasında (8.335 izlenen dosya,
   yolların toplamı ~509.000 karakter) `kapi` Windows komut satırı sınırında (~32.767 karakter) `exit 3`
   (`[WinError 206]`) veriyordu. `_git_son_ct` yolları girdi SIRASIYLA parçalara böler (her parçada karakter

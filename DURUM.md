@@ -1,12 +1,12 @@
 # DURUM — hafiza-kur
-**BİTTİ sayacı: 10 ✅ / 10 — LİSTE KAPALI** (origin/main = `35a34e6`; yerel main ÖNDE — PUSH Onur'da)
-Son güncelleme: 24 Eki 2026 · ≤8 KB · **kapanan bölüm tek satıra iner**
+**BİTTİ sayacı: 10 ✅ / 10 — LİSTE KAPALI** (origin/main = `04017a63`; yerel main ÖNDE — PUSH Onur'da)
+Son güncelleme: 8 Ara 2026 · ≤8 KB · **kapanan bölüm tek satıra iner**
 
-## O30 (22-24 Eki) — taban `35a34e6` (CI #141 yeşil); YEREL, PUSH Onur'da
-**K1** `SAB_CANLI` `--no-optional-locks status --porcelain` + `sablon_gitstatus_mutanti` (CI işi). **K2** H21 korumalı ALT dizin bilgi satırı KALKTI: M-S4 TERSİNE, M-BILGI-SAYI SÖKÜLDÜ (satır yok), M-S1 korumasız/commit'siz/ignore hallerine daraltıldı, ISIRIYOR. **K3** SKILL.md gövde jargonu (description aynı).
-**Sıradaki:** Onur push → CI (+2 iş) → Cowork kabulü. Açılış: `hafiza-kur · O31 · başla`.
+## O30-O31 (22 Eki-8 Ara) — YEREL, PUSH Onur'da · taban `04017a63`
+**Tersine dönüş (8 Ara):** K1 `kur` `kararlar/` karar kaynağı · K2 CAKISMA ADAYI + `kapi` H22 UYARI (exit aynı) · K3 H12 derlenmemiş ADR (git/mtime); `tersine_donus_mutanti` 11 vaka/6 mutant. **SINIR:** (d) gövdesi TASLAK ama `durum: kabul` ⇒ GECERLİ (kod DEĞİŞMEDİ); çakışma yalnız konu alanı olanlarda.
+**Sıradaki:** Onur push → CI (+1 iş) → Cowork kabulü. Açılış: `hafiza-kur · O32 · başla`.
 **AÇIK (E4):** 18 Kas 2026 Cursor kotası; 8 koşum + kör puanlama.
-**KESİLDİ (23 Eki, Onur kilidi):** Temiz hesapta doğal tetik — ÖLÇÜLEMEDİ (Onur hesabı anayasada adı taşıyor, gizli modda bile kirli; ikinci hesap açılmadı). Kirli hesapta 3/3 şerhli kalır.
+**KESİLDİ (23 Eki, Onur kilidi):** Temiz hesapta doğal tetik — ÖLÇÜLEMEDİ (Onur hesabı anayasada adı taşıyor, gizli modda bile kirli; ikinci hesap açılmadı).
 
 ## 🔴 SIRADAKİ İŞ — liste 10/10 KAPALI; yeni madde ONUR KİLİDİ ister
 **25 Ağu yazısı** KAPSAM DIŞI · **Deneme**: BEŞLİ PAKET kapandı, Onur kilidi bekler.

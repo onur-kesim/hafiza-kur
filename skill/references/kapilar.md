@@ -243,7 +243,10 @@ karar değildir).
 
 ## H12 — BAYATLIK VE SAPMA
 **Ölçer:** (a) `Son güncelleme` tarihi `bayatlik_gun`'den eski mi; (b) bir konuda canlı
-bloktan **daha yeni** bir fragman/ADR var mı; (c) derlenmeyi bekleyen fragman var mı.
+bloktan **daha yeni** bir fragman/ADR var mı; (c) derlenmeyi bekleyen fragman var mı;
+(d) **karar dizininde (`kararlar/` + kayıtlı `karar_dizini`) canlı dosyadan YENİ, derlenmemiş bir ADR var mı**
+(8 Ara 2026, tersine dönüş K3): zaman kaynağı izlenen+temiz dosyada son commit, aksi halde mtime; satır kaynağı
+(`git son commit` | `mtime`) yazar; `derle` sonrası susar.
 
 **Neden:** Canlı dosyanın türetilmiş olması gerekiyordu ama serbest metinde tam otomatik
 yeniden üretim mümkün değil. Bunun yerine **sapma alarmı** kurulur: kaynak canlıdan
@@ -410,6 +413,21 @@ sessizce yok olabilir. Sembolik link **reddedilir** (yazma engellenir). Hardlink
 **raporlanır ama engellenmez** — `cp -al` / `rsync --link-dest` ile alınmış sıradan bir
 yedek projeyi kilitlememelidir; ama o dosyalara yazmanın dışarıdaki adı da değiştirdiği
 söylenir.
+
+---
+
+## H22 — KARAR ÇAKIŞMASI (UYARI)
+**Ölçer:** aynı konuda (`konu:` ön-bilgi, `**Konu:**`/`Konu:`/`Topic:`) birden çok **GECERLI** karar var mı
+(`kararlar/` + kayıtlı karar dizini). **Satır:** `H22: CAKISMA ADAYI: konu <k> — <dosyalar> ikisi de GECERLI; yenisi eskisini
+yerine-gecti diye isaretlemedi (motor hangisinin otorite oldugunu KARARLASTIRMAZ)`; konu alanı olmayan GECERLI karar
+varsa `H22: CAKISMA OLCULEMEDI: <n> GECERLI kararda konu alani yok`. Aynı satırlar `karar-kaynagi` bloğunda GECERLI
+grubunun altında da durur.
+
+**Neden:** H11 yalnız `yerine-gecen` çiftinin tutarlılığını, H10 yalnız canlı blok konusunu ölçer; yeni karar eskisini
+`karar --yerine` ile kapatmadıysa iki `kabul` sessizce yan yana yaşıyordu.
+
+**Sınır:** UYARI — yalnız N kanalı, çıkış kodu DEĞİŞMEZ (H18-H21 kalıbı). Motor otorite SEÇMEZ; konusuz karar
+çakışmayı ele vermez (OLCULEMEDI satırı sayıyı taşır).
 
 ---
 

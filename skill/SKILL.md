@@ -485,6 +485,21 @@ Ayrıntı ve her kapının **neden var olduğu**: `references/kapilar.md`.
   motor beyanın ANLAMINI ölçmez — `kabul` yazan bir taslak `GECERLI` görünür (`kabul edilmedi` / `not
   approved` sözlükte yok: `kabul`/`approved` GECERLI sayılır); sınıf 60 karakterlik GÖRÜNEN metinden
   türer, kırpılmış kuyruk sınıfı değiştirmez.
+- **Tersine dönüş: kararın TERSİ de görünür (8 Ara 2026, Onur kilitleri AÇIK1-3) — üç ÖLÇÜLMÜŞ önlem.** Soru: "arşivde bir karar ve bir hafta sonraki
+  tersi varken yeni oturum YENİ karara uyuyor mu?" Ölçüm (kör okuma, `kur`+`karar` yolu 6/12, kontrol vakası 0/2): (1) `kur` projesinin KENDİ `kararlar/`
+  dizini derlenmiş canlıya HİÇ girmiyordu; (2) aynı konuda iki `kabul` (eskisi `yerine-gecildi` işaretsiz) iki yolda da GECERLI listeleniyordu ve hiçbir
+  kapı görmüyordu; (3) yeni ADR eklenip `derle` unutulunca H12 YEŞİL kalıyordu. Yapılanlar:
+  **K1** `kur` projesinin `kararlar/` dizini (`0000-DIZIN.md` HARİÇ) AYNI `karar-kaynagi` bloğunun kaynağıdır (ikinci mekanizma YOK; frontmatter `durum:`
+  zaten sınıflanır: `kabul`→GECERLI, `onerildi`→TASLAK, `yerine-gecildi`→GECERSIZ). `.hafizarc`'taki `"karar_dizini": ""` "bir daha arama" anlamında
+  KALIR ama `kararlar/` doluysa YİNE taranır. `docs/ADR` yolu ESKİ motorla bayt aynıdır. **K2** aynı konuda (`konu:` ön-bilgi, `**Konu:**`/`Konu:`/`Topic:`;
+  `slug` ile karşılaştırılır) birden çok GECERLI ⇒ blokta GECERLI grubunun ALTINDA `CAKISMA ADAYI: konu <k> — <dosyalar> ikisi de GECERLI; yenisi
+  eskisini yerine-gecti diye isaretlemedi (motor hangisinin otorite oldugunu KARARLASTIRMAZ)` ve `kapi` **H22** UYARISI (yalnız N; çıkış kodu DEĞİŞMEZ);
+  konu alanı olmayan GECERLI karar varsa TEK `CAKISMA OLCULEMEDI: <n> GECERLI kararda konu alani yok` (sessizlik yok). Motor otorite SEÇMEZ. **K3** H12:
+  karar dizinindeki (`kararlar/` + kayıtlı `karar_dizini`) EN YENİ ADR canlı dosyadan YENİYSE `[H12] CANLI BAYAT: karar dizininde derlenmemis ADR var
+  (<dosya>, <tarih>; kaynak: git son commit | mtime) — derle`; zaman kaynağı: izlenen ve temiz dosyada son commit, aksi halde mtime (mtime-mtime 2 sn
+  tolerans). `derle` canlıyı yeniden yazınca SUSAR (fragman yoksa `derle` canlıya dokunmaz: önce `not`). Kapı: `faz0/tersine_donus_mutanti.py`.
+  **SINIRLAR (gizlenmez):** (d) gövdesi "TASLAK" diyen ama `durum: kabul` taşıyan ADR GECERLİ sayılır (motor yalnız durum satırını sınıflar; kod DEĞİŞMEDİ) ·
+  çakışma ancak konu alanı OLAN kararlar arasında ölçülür · iki farklı konu adıyla yazılmış aynı karar yakalanmaz.
 - **H14 büyük projede git'e yolları PARÇALI sorar (6 Eki 2026).** mozilla/fxa kopyasında (8.335 izlenen dosya,
   yolların toplamı ~509.000 karakter) `kapi` Windows komut satırı sınırında (~32.767 karakter) `exit 3`
   (`[WinError 206]`) veriyordu. `_git_son_ct` yolları girdi SIRASIYLA parçalara böler (her parçada karakter
