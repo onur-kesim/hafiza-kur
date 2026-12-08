@@ -6,7 +6,7 @@ Son güncelleme: 8 Ara 2026 · ≤8 KB · **kapanan bölüm tek satıra iner**
 **Tersine dönüş (8 Ara):** K1 `kur` `kararlar/` karar kaynağı · K2 CAKISMA ADAYI + `kapi` H22 UYARI (exit aynı) · K3 H12 derlenmemiş ADR (git/mtime); `tersine_donus_mutanti` 11 vaka/6 mutant. **SINIR:** (d) gövdesi TASLAK ama `durum: kabul` ⇒ GECERLİ (kod DEĞİŞMEDİ); çakışma yalnız konu alanı olanlarda.
 **Sıradaki:** Onur push → CI (+1 iş) → Cowork kabulü. Açılış: `hafiza-kur · O32 · başla`.
 **AÇIK (E4):** 18 Kas 2026 Cursor kotası; 8 koşum + kör puanlama.
-**KESİLDİ (23 Eki, Onur kilidi):** Temiz hesapta doğal tetik — ÖLÇÜLEMEDİ (Onur hesabı anayasada adı taşıyor, gizli modda bile kirli; ikinci hesap açılmadı).
+**KESİLDİ (23 Eki, Onur kilidi):** Temiz hesapta doğal tetik — ÖLÇÜLEMEDİ (Onur hesabı anayasada adı taşıyor, gizli modda bile kirli; ikinci hesap açılmadı). Kirli hesapta 3/3 şerhli kalır.
 
 ## 🔴 SIRADAKİ İŞ — liste 10/10 KAPALI; yeni madde ONUR KİLİDİ ister
 **25 Ağu yazısı** KAPSAM DIŞI · **Deneme**: BEŞLİ PAKET kapandı, Onur kilidi bekler.
