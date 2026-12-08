@@ -76,7 +76,7 @@ EKLENEN uc yeni kol)
      helper'in ikinci cagri yerinden [`_h14_git_durumu`] de cagrildigini
      OLCMUYORDU): `hafiza.py` metninde eski desen
      `os.path.isdir(os.path.join(kok, ".git"))` KAC KEZ geciyor (KEHANET:
-     0), `_git_kokte_mi(` KAC KEZ geciyor (KEHANET: TAM 9 — 1 tanim + 8
+     0), `_git_kokte_mi(` KAC KEZ geciyor (KEHANET: TAM 10 (8 Ara 2026: 9 -> 10, K3 `_h12_karar_bayat`) — 1 tanim + 9
      cagri; ucuncusu 6 Eyl 2026'da `cmd_hook` ile geldi, dorduncusu VE
      besincisi AYNI GUN besli-paket KALEM 2/KALEM 3 ile: `_h4_git_
      yoksayilanlar` [H4 havuzu git'e sordurulur] ve `_h12_hafiza_git_
@@ -401,8 +401,11 @@ _EXISTS_DESEN = 'os.path.exists(os.path.join(kok, ".git"))'
 #   KALEM 1 — H4'un ikinci-sans kontrolu VE H9'un ayrimi PAYLASILAN, --directory
 #   OLMAYAN tam yoksayilan-dosya listesini ceker) · `_kapi_h21` (19 Eki 2026,
 #   besli-paket IS_EMRI_GITATTRIBUTES_MUHUR.md KALEM 2 — satir sonu muhru UYARISI
-#   yalniz git deposunda sorulur; 8 -> 9, `grep -c` ile BAGIMSIZ dogrulandi).
-BEKLENEN_HELPER = 9
+#   yalniz git deposunda sorulur; 8 -> 9, `grep -c` ile BAGIMSIZ dogrulandi) ·
+#   `_h12_karar_bayat` (8 Ara 2026, besli-paket IS_EMRI_TERSINE_DONUS.md K3 —
+#   karar dizini ADR zamani: git yoksa mtime; 9 -> 10, `grep -c '_git_kokte_mi('
+#   skill/scripts/hafiza.py` -> 10 ile BAGIMSIZ dogrulandi: 1 tanim + 9 cagri).
+BEKLENEN_HELPER = 10
 
 
 def _kaynak_kapisi_olc(src):

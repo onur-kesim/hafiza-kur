@@ -496,7 +496,7 @@ Ayrıntı ve her kapının **neden var olduğu**: `references/kapilar.md`.
   eskisini yerine-gecti diye isaretlemedi (motor hangisinin otorite oldugunu KARARLASTIRMAZ)` ve `kapi` **H22** UYARISI (yalnız N; çıkış kodu DEĞİŞMEZ);
   konu alanı olmayan GECERLI karar varsa TEK `CAKISMA OLCULEMEDI: <n> GECERLI kararda konu alani yok` (sessizlik yok). Motor otorite SEÇMEZ. **K3** H12:
   karar dizinindeki (`kararlar/` + kayıtlı `karar_dizini`) EN YENİ ADR canlı dosyadan YENİYSE `[H12] CANLI BAYAT: karar dizininde derlenmemis ADR var
-  (<dosya>, <tarih>; kaynak: git son commit | mtime) — derle`; zaman kaynağı: izlenen ve temiz dosyada son commit, aksi halde mtime (mtime-mtime 2 sn
+  (<dosya>, <tarih>; kaynak: git son commit | mtime) — derle`; zaman kaynağı: izlenen ve temiz dosyada son commit, aksi halde mtime (mtime-mtime 120 sn
   tolerans). `derle` canlıyı yeniden yazınca SUSAR (fragman yoksa `derle` canlıya dokunmaz: önce `not`). Kapı: `faz0/tersine_donus_mutanti.py`.
   **SINIRLAR (gizlenmez):** (d) gövdesi "TASLAK" diyen ama `durum: kabul` taşıyan ADR GECERLİ sayılır (motor yalnız durum satırını sınıflar; kod DEĞİŞMEDİ) ·
   çakışma ancak konu alanı OLAN kararlar arasında ölçülür · iki farklı konu adıyla yazılmış aynı karar yakalanmaz.

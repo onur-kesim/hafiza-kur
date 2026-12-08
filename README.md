@@ -711,7 +711,7 @@ işaretçisi dahil). En önemlileri:
   karar çakışmayı ele VERMEZ: TEK `CAKISMA OLCULEMEDI: <n> GECERLI kararda konu alani yok` satırı (blokta VE `kapi` H22'de). **K3** H12: karar dizinindeki
   EN YENİ ADR canlı dosyadan YENİYSE `[H12] CANLI BAYAT: karar dizininde derlenmemis ADR var (<dosya>, <tarih>; kaynak: git son commit | mtime) — derle`
   (mevcut H12 FAIL kanalı; yeni çıkış kodu YOK). Zaman: izlenen ve çalışma ağacı temiz dosyada `git log` son commit, aksi halde mtime (git yoksa tümü mtime;
-  mtime-mtime karşılaştırmasında 2 sn tolerans). `derle` canlıyı yeniden yazınca (canlı mtime ADR'yi geçer) SUSAR. **Sınırlar (gizlenmez):**
+  mtime-mtime karşılaştırmasında 120 sn tolerans (derle'den <120 sn sonra eklenen ADR mtime kolunda yakalanmaz)). `derle` canlıyı yeniden yazınca (canlı mtime ADR'yi geçer) SUSAR. **Sınırlar (gizlenmez):**
   **(d) gövdesi "TASLAK — henüz karar değil" diyen ama `durum: kabul` taşıyan ADR GECERLİ sayılır — kod DEĞİŞMEDİ** (motor yalnız durum satırını sınıflar,
   anlamı ölçmez) · çakışma ancak konu alanı OLAN kararlar arasında ölçülür, farklı konu adıyla yazılmış aynı karar yakalanmaz · H12 ADR kolu ADR
   commit'inin canlıdan SONRA olmasına bakar: canlı derlendikten sonra yalnız yazım düzeltmesi olan bir ADR commit'i de `derle` ister · `derle` fragman yokken

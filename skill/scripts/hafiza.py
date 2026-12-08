@@ -5574,10 +5574,10 @@ def _h12_sapma_hukmu(F, N, y, bl, en_yeni):
 # KALEM TD-K3 (besli-paket/IS_EMRI_TERSINE_DONUS.md, Onur kilidi 8 Ara 2026, AÇIK3 "yalniz H12"). OLCULDU (tdB4a kur · tdB4b docs/ADR): canli dosya derlendikten
 # SONRA karar dizinine yeni ADR eklenip `derle` unutulunca H12 iki yolda da YESIL kaliyordu (mevcut sapma haritasi yalniz ayni KONUDA canli BLOK varsa
 # bakar). Karar dizinleri = `kararlar/` (kur) + kayitli `karar_dizini`. ADR zamani: izlenen ve calisma agaci TEMIZ dosyada `git log` SON COMMIT zamani,
-# degilse (izlenmeyen/degismis ya da git yok) mtime; canli dosya AYNI kuralla. En yeni ADR canlidan YENIYSE (git-git/git-mtime: `>`, mtime-mtime: 2 sn
-# tolerans — ayni anda kopyalanan dosyalar) H12 FAIL (mevcut kanal; yeni exit yok). `derle` canliyi yeniden yazinca canli mtime ADR'yi gecer ve hukum SUSAR.
+# degilse (izlenmeyen/degismis ya da git yok) mtime; canli dosya AYNI kuralla. En yeni ADR canlidan YENIYSE (git-git/git-mtime: `>`, mtime-mtime: 120 sn
+# tolerans — ardisik yazilan dosyalar kosum hizina bagli kalmasin; SINIR: derle'den <120 sn sonra eklenen ADR mtime kolunda yakalanmaz) H12 FAIL (mevcut kanal; yeni exit yok). `derle` canliyi yeniden yazinca canli mtime ADR'yi gecer ve hukum SUSAR.
 # Satir kaynagi (git/mtime) YAZAR. Not: `derle` fragman yoksa canliya dokunmaz; once `not` gerekir (satirda beyan).
-_H12_KARAR_TOLERANS = 2
+_H12_KARAR_TOLERANS = 120
 
 
 def _h12_git_zamanlari(kok, yollar_rel):

@@ -220,7 +220,7 @@ def _h12_satiri(cikti):
 CAGRI_TAZ = "    t_son = _h12_tazelik(F, N, O, rc, y)"
 CAGRI_HAR = "    en_yeni = _h12_sapma_haritasi(y, ks)"
 CAGRI_HUK = "    _h12_sapma_hukmu(F, N, y, bl, en_yeni)"
-DONUS = "    _h12_sapma_hukmu(F, N, y, bl, en_yeni)\n    return t_son"
+DONUS = "    _h12_karar_bayat(F, rc, y)\n    return t_son"
 
 MUTANTLAR = [
     ("M-H12a KANAL F", "TAZELIK'in F kanali kopar — bayatlik FAIL'i sessizce kaybolur",
@@ -234,7 +234,7 @@ MUTANTLAR = [
     ("M-H12e KENAR bl", "canli blok listesi kopar — sapma hukmu hicbir blogu goremez",
      [(CAGRI_HUK, "    _h12_sapma_hukmu(F, N, y, [], en_yeni)")]),
     ("M-H12f DONUS t_son", "kapinin DONUS degeri kopar — H14 tarihi kaybeder (kapilar arasi kenar)",
-     [(DONUS, "    _h12_sapma_hukmu(F, N, y, bl, en_yeni)\n    return None")]),
+     [(DONUS, "    _h12_karar_bayat(F, rc, y)\n    return None")]),
     ("M-H12g KENAR ks", "H11 -> H12 kenari kopar — KARAR kaynakli sapma gorunmez olur",
      [(CAGRI_HAR, "    en_yeni = _h12_sapma_haritasi(y, [])")]),
 ]
