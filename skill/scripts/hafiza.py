@@ -5571,11 +5571,77 @@ def _h12_sapma_hukmu(F, N, y, bl, en_yeni):
             N.append("H12: %d fragman DERLENMEYI bekliyor" % len(bekleyen))
 
 
+# KALEM TD-K3 (besli-paket/IS_EMRI_TERSINE_DONUS.md, Onur kilidi 8 Ara 2026, AÇIK3 "yalniz H12"). OLCULDU (tdB4a kur · tdB4b docs/ADR): canli dosya derlendikten
+# SONRA karar dizinine yeni ADR eklenip `derle` unutulunca H12 iki yolda da YESIL kaliyordu (mevcut sapma haritasi yalniz ayni KONUDA canli BLOK varsa
+# bakar). Karar dizinleri = `kararlar/` (kur) + kayitli `karar_dizini`. ADR zamani: izlenen ve calisma agaci TEMIZ dosyada `git log` SON COMMIT zamani,
+# degilse (izlenmeyen/degismis ya da git yok) mtime; canli dosya AYNI kuralla. En yeni ADR canlidan YENIYSE (git-git/git-mtime: `>`, mtime-mtime: 2 sn
+# tolerans — ayni anda kopyalanan dosyalar) H12 FAIL (mevcut kanal; yeni exit yok). `derle` canliyi yeniden yazinca canli mtime ADR'yi gecer ve hukum SUSAR.
+# Satir kaynagi (git/mtime) YAZAR. Not: `derle` fragman yoksa canliya dokunmaz; once `not` gerekir (satirda beyan).
+_H12_KARAR_TOLERANS = 2
+
+
+def _h12_git_zamanlari(kok, yollar_rel):
+    """-> ({rel: son_commit_epoch}, {kirli rel}) ya da None (git yok/sorgu dustu). TEK `git log` + TEK `git status`; `kok` git KOKU olmali."""
+    ortam = dict(os.environ, LC_ALL="C")
+    try:
+        lg = subprocess.run(["git", "-C", kok, "-c", "core.quotepath=off", "log", "--format=%ct", "--name-only", "--no-renames", "--"] + yollar_rel,
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, env=ortam)
+        st = subprocess.run(["git", "-C", kok, "-c", "core.quotepath=off", "status", "--porcelain", "-uall", "--"] + yollar_rel,
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, env=ortam)
+    except Exception:                                  # noqa: BLE001 — git YOK/bozuk korunur: mtime kolu
+        return None
+    if lg.returncode != 0 or st.returncode != 0:
+        return None
+    son, simdiki = {}, None
+    for s in (lg.stdout or "").split("\n"):
+        s = s.strip()
+        if re.fullmatch(r"\d{9,12}", s):
+            simdiki = int(s)
+        elif s and simdiki is not None:
+            son.setdefault(s, simdiki)
+    kirli = set()
+    for s in (st.stdout or "").split("\n"):
+        if len(s) > 3:
+            kirli.add(s[3:].strip().strip('"'))
+    return son, kirli
+
+
+def _h12_karar_bayat(F, rc, y):
+    """Karar dizininde canlidan YENI (derlenmemis) ADR varsa `[H12] CANLI BAYAT: karar dizininde derlenmemis ADR var (<dosya>, <tarih>; kaynak ...) — derle`."""
+    kok = y.kok
+    kd = _karar_dizini_rc(rc)
+    yollar = []
+    yol = os.path.join(kok, *kd.split("/")) if kd else ""
+    if kd and os.path.isdir(yol) and not kok_disina_mi(kok, yol):
+        yollar += [os.path.join(yol, ad) for ad in _karar_adlari(kok, kd)]
+    yollar += [os.path.join(y.kararlar, k["dosya"]) for k in adr_listesi(y)]
+    if not yollar or not os.path.isfile(y.canli):
+        return
+    git = _h12_git_zamanlari(kok, [_rel(y.canli, kok)] + [_rel(os.path.dirname(p), kok) for p in sorted(set(yollar))]) if _git_kokte_mi(kok) else None
+
+    def zaman(p):
+        r = _rel(p, kok)
+        if git and r in git[0] and r not in git[1]:
+            return git[0][r], "git"
+        try:
+            return int(os.path.getmtime(p)), "mtime"
+        except OSError:
+            return 0, "mtime"
+    adr = max(((zaman(p), os.path.basename(p)) for p in yollar), key=lambda x: (x[0][0], x[1]))
+    (t_adr, k_adr), ad = adr
+    t_canli, k_canli = zaman(y.canli)
+    tol = _H12_KARAR_TOLERANS if (k_adr == "mtime" and k_canli == "mtime") else 0
+    if t_adr > t_canli + tol:
+        F.append("[H12] CANLI BAYAT: karar dizininde derlenmemis ADR var (%s, %s; kaynak: %s) — derle (fragman yoksa once hafiza.py not)"
+                 % (ad, _dt.date.fromtimestamp(t_adr).isoformat(), "git son commit" if k_adr == "git" else "mtime"))
+
+
 def _kapi_h12(F, N, O, rc, y, bl, ks):
     # ---- H12 BAYATLIK --------------------------------------------------
     t_son = _h12_tazelik(F, N, O, rc, y)
     en_yeni = _h12_sapma_haritasi(y, ks)
     _h12_sapma_hukmu(F, N, y, bl, en_yeni)
+    _h12_karar_bayat(F, rc, y)
     return t_son
 
 
@@ -6561,10 +6627,11 @@ _KARAR_GRUPLAR = (
 _KARAR_SINIF_SON = [None]           # son blok govdesinin sinif sayilari (derle/devral tek satir basar)
 
 
-def _karar_gruplari(girdiler):
+def _karar_gruplari(girdiler, ek=()):
     """[(satir, sinif)] -> (satirlar, {sinif: sayi}). DORT baslik HER ZAMAN basilir (sayiyla; `GECERLI (0)` dahil:
     'kilitli beyanli karar YOK' bilgisi ancak boyle gizlenemez olur). Tavan TOPLAMDIR: gruplar sabit sirada dolar
-    (GECERLI once); kirpilan sayi GRUP BASINA yazilir. Grup ici sira girdi sirasi."""
+    (GECERLI once); kirpilan sayi GRUP BASINA yazilir. Grup ici sira girdi sirasi. `ek` (TERSINE DONUS K2: CAKISMA satirlari)
+    GECERLI grubunun HEMEN ALTINA girer; tavana SAYILMAZ (cakisma bilgisi listeyle birlikte kirpilmaz)."""
     out, sayi, kalan = [], {}, _KARAR_LISTE_TAVAN
     for sinif, baslik in _KARAR_GRUPLAR:
         g = [s for s, c in girdiler if c == sinif]
@@ -6574,7 +6641,68 @@ def _karar_gruplari(girdiler):
         if len(g) > kalan:
             out.append("- … +%d dosya daha (listelenmedi; dizinde duruyor)" % (len(g) - kalan))
         kalan = max(0, kalan - len(g))
+        if sinif == "GECERLI":
+            out += list(ek)
     return out, sayi
+
+
+# KALEM TD-K2 (besli-paket/IS_EMRI_TERSINE_DONUS.md, Onur kilidi 8 Ara 2026, AÇIK1 sik A). OLCULDU (tdproj/tdproj2): ayni konuda iki `kabul`
+# (eskisi `yerine-gecildi` isaretsiz) iki yolda da GECERLI listeleniyor; H11 yalniz `yerine-gecen` cifti TUTARLILIGINI, H10 yalniz canli BLOK
+# konusunu olcer. Motor otorite SECMEZ: yalniz "ikisi de GECERLI ve ayni konuda" bilgisini gizlenemez kilar. Konu anahtari `_karar_durum`
+# kalibiyla AYNI esneklikte (ilk 30 satir; `konu:` on-bilgi, `**Konu:**`, `Konu:`, `Topic:`); karsilastirma `slug` ile. Konu alani OLMAYAN GECERLI
+# karar cakismayi ELE VERMEZ: sessiz gecilmez, TEK `CAKISMA OLCULEMEDI` satiri sayiyi tasir. Blok VE `kapi` (H22, UYARI: yalniz N, exit DEGISMEZ) AYNI olcumu okur.
+_KARAR_KONU_ANAHTAR = re.compile(r"^[\s>*+\-]*(?:\*\*|__)?\s*(?:konu|topic)\s*(?:\*\*|__)?\s*:(.*)$", re.I)
+_KARAR_CAKISMA_DOSYA_TAVAN = 6
+
+
+def _karar_konu(p):
+    """Karar dosyasinin ILK 30 satirindaki `Konu`/`Topic` degerinin slug'i ya da ''. Okunamayan dosya konusuz sayilir."""
+    try:
+        with open(p, "rb") as f:
+            satir = f.read(65536).decode("utf-8", "replace").lstrip("﻿").split("\n")[:_KARAR_DURUM_PENCERE]
+    except OSError:
+        return ""
+    for s in satir:
+        m = _KARAR_KONU_ANAHTAR.match(s.rstrip("\r"))
+        if m:
+            k = slug(m.group(1).replace("**", "").replace("__", "").replace("`", "").strip(" *_"))
+            if k:
+                return k
+    return ""
+
+
+def _karar_cakismalari(y, kd):
+    """-> ([(konu, [dosya adlari])] konu sirali, konusuz_sayi). Kaynak: `kd` (kayitli/bulunan karar dizini, proje DISINA bagli degilse) + `kararlar/`
+    (`kur` projesi; `0000-DIZIN.md` ADR_AD'ye uymaz). YALNIZ sinifi GECERLI olanlar; ayni konuda >1 GECERLI cakisma ADAYIDIR."""
+    yollar = []
+    yol = os.path.join(y.kok, *kd.split("/")) if kd else ""
+    if kd and os.path.isdir(yol) and not kok_disina_mi(y.kok, yol):
+        yollar += [os.path.join(yol, ad) for ad in _karar_adlari(y.kok, kd)]
+    yollar += [os.path.join(y.kararlar, k["dosya"]) for k in adr_listesi(y)]
+    gruplar, konusuz = {}, 0
+    for p in yollar:
+        if _karar_sinif(_karar_durum(p)) != "GECERLI":
+            continue
+        k = _karar_konu(p)
+        if k:
+            gruplar.setdefault(k, []).append(os.path.basename(p))
+        else:
+            konusuz += 1
+    return [(k, sorted(v, key=lambda x: (x.lower(), x))) for k, v in sorted(gruplar.items()) if len(v) > 1], konusuz
+
+
+def _karar_cakisma_satirlari(cak, konusuz):
+    """Blok ve `kapi` (H22) AYNI metni basar: [CAKISMA ADAYI ... (konu basina)] + [CAKISMA OLCULEMEDI ...]. Backtick YOK (H4), `kararlar/` yolu YOK (H11)."""
+    out = []
+    for k, dosyalar in cak:
+        liste = ", ".join(dosyalar[:_KARAR_CAKISMA_DOSYA_TAVAN])
+        if len(dosyalar) > _KARAR_CAKISMA_DOSYA_TAVAN:
+            liste += ", … +%d" % (len(dosyalar) - _KARAR_CAKISMA_DOSYA_TAVAN)
+        out.append("CAKISMA ADAYI: konu %s — %s %s GECERLI; yenisi eskisini yerine-gecti diye isaretlemedi "
+                   "(motor hangisinin otorite oldugunu KARARLASTIRMAZ)" % (k, liste, "ikisi de" if len(dosyalar) == 2 else "hepsi de"))
+    if konusuz:
+        out.append("CAKISMA OLCULEMEDI: %d GECERLI kararda konu alani yok" % konusuz)
+    return out
 
 
 def _karar_sinif_yaz():
@@ -6901,8 +7029,9 @@ def _karar_blok_govdesi(y, kd, isaret=None):
     if yol and kok_disina_mi(y.kok, yol):
         return None
     adlar = _karar_adlari(y.kok, kd) if kd and os.path.isdir(yol) else []
-    if not kd and not _karar_kaynaklari(y.kok, adlar, kd)[0]:
-        return None                       # karar dizini YOK ve ek kaynak YOK: blok yok (bugunku davranis)
+    motor = adr_listesi(y)                # TERSINE DONUS K1: `kur` projesinin kendi `kararlar/`i (kayitli `karar_dizini` "" olsa da) KARAR KAYNAGIDIR
+    if not kd and not motor and not _karar_kaynaklari(y.kok, adlar, kd)[0]:
+        return None                       # karar dizini YOK, kararlar/ bos ve ek kaynak YOK: blok yok (bugunku davranis)
     g = ["> Motor (devral/derle) uretti: projenin KENDI karar kayitlari asagidaki dizindedir; dosyalara "
          "dokunulmaz, tasinmaz, kopyalanmaz. Hangisinin otorite oldugunu motor KARARLASTIRMAZ."]
     girdi = []
@@ -6912,7 +7041,6 @@ def _karar_blok_govdesi(y, kd, isaret=None):
         g.append("- karar dizini: %s (%d dosya%s)"
                  % (kd, len(adlar), "" if adlar else " — NNNN-*.md / ADR-*.md desenli dosya yok"))
         girdi = _karar_satirlari(y.kok, kd, adlar)
-    motor = adr_listesi(y)
     if motor:
         g.append("- motorun kendi karar dizini (otorite sorusu motora bagli DEGIL): %d dosya" % len(motor))
         for k in motor:
@@ -6920,7 +7048,7 @@ def _karar_blok_govdesi(y, kd, isaret=None):
             girdi.append(("- %s%s%s" % (k["dosya"], (" — " + k["meta"]["baslik"]) if k["meta"].get("baslik") else "",
                                         dur), _karar_sinif(dur)))
     if girdi:
-        satirlar_, _KARAR_SINIF_SON[0] = _karar_gruplari(girdi)
+        satirlar_, _KARAR_SINIF_SON[0] = _karar_gruplari(girdi, _karar_cakisma_satirlari(*_karar_cakismalari(y, kd)))
         g += satirlar_
     kullanilan = sum(len(x.encode("utf-8")) + 1 for x in g)       # P1 govdesi AYNEN kalir; kayit bolumu KALAN butceyle
     return g + _karar_ek_satirlari(y.kok, kd, adlar, _KD_BLOK_TAVAN - kullanilan, isaret)
@@ -12288,14 +12416,28 @@ def _kapi_h21(N, kok, y):
         N.append(satir)
 
 
+def _kapi_h22(N, kok, y):
+    """H22 KARAR CAKISMASI (besli-paket/IS_EMRI_TERSINE_DONUS.md KALEM 2, Onur kilidi 8 Ara 2026). UYARI: yalniz N; `fail`/`O` YOK, cikis kodu DEGISMEZ
+    (H18-H21 kalibi). Ayni konuda >1 GECERLI karar (kararlar/ + karar dizini) icin `H22: CAKISMA ADAYI ...`; konu alani olmayan GECERLI karar varsa
+    `H22: CAKISMA OLCULEMEDI ...` (sessizlik yok). Blogun `karar-kaynagi` satirlariyla AYNI olcum (`_karar_cakismalari`). Yeni numara secildi (H11
+    alt-bolmesi DEGIL): H11 karar BUTUNLUGU kapisidir, bolme mutantlari ve altin kume o parcaya baglidir; H22 ONA DOKUNMADAN eklenir."""
+    kd = _karar_dizini_rc(rc_oku(kok))
+    for satir in _karar_cakisma_satirlari(*_karar_cakismalari(y, kd)):
+        N.append("H22: " + satir)
+
+
 def _kapi_uyarilar(N, kok, y):
-    """`_kapi_govde`nin TEK uyari cagrisi (TASARIM §6-2: govde 80 satir tavaninda): H18 (+ icinde H19) · H20 · H21. Yalniz N kanali."""
+    """`_kapi_govde`nin TEK uyari cagrisi (TASARIM §6-2: govde 80 satir tavaninda): H18 (+ icinde H19) · H20 · H21 · H22. Yalniz N kanali."""
     _kapi_h18(N, kok, y)
     _kapi_h20(N, kok, y)
     try:
         _kapi_h21(N, kok, y)
     except (Exception, SystemExit) as e:  # noqa: BLE001 - H21 istisnasi OLCULEMEDI'dir; diger hukumleri ETKILEYEMEZ (H20 kalibi)
         N.append("H21: OLCULEMEDI (%s)" % type(e).__name__)
+    try:
+        _kapi_h22(N, kok, y)
+    except (Exception, SystemExit) as e:  # noqa: BLE001 - H22 istisnasi OLCULEMEDI'dir (H21 kalibi)
+        N.append("H22: OLCULEMEDI (%s)" % type(e).__name__)
 
 
 # ---------------------------------------------------------------- DOGUSTA BAYAT (P5 KALEM 3)
