@@ -3355,3 +3355,37 @@ jobs:
           name: acilis-gocu-${{ matrix.os }}
           path: acilis-gocu-cikti.txt
           if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # TERSINE DONUS MUTANTI (8 Ara 2026, besli-paket/IS_EMRI_TERSINE_DONUS.md, Onur kilitleri AÇIK1 A · AÇIK2 A · AÇIK3 yalniz H12)
+  #     "Arsivde bir karar ve bir hafta sonraki tersi varken yeni oturum YENI karara uyuyor mu?" (OLCUM_NOTU_08ARALIK_TERSINE_DONUS.md): UC onlem, HER BIRI AYRI MUTANT.
+  #     K1 `kur` projesinin `kararlar/` dizini `karar-kaynagi` blogunun kaynagidir (docs/ADR davranisi ESKI motorla BAYT AYNI) · K2 ayni konuda >1 GECERLI ->
+  #     blokta `CAKISMA ADAYI` + `kapi` H22 UYARI (exit DEGISMEZ), konusuz GECERLI -> `CAKISMA OLCULEMEDI` · K3 H12: derlenmemis ADR -> CANLI BAYAT (git son
+  #     commit; git yoksa mtime), `derle` sonrasi SUSAR. ONCE motoru `git show 04017a63` (SHA256 pinli) ile okur => `fetch-depth: 0` ZORUNLU (sig klon = OLCULEMEDI/exit 2,
+  #     yesil DEGIL). On bir vaka, alti mutant (M-TD1, M-TD2a/b/c, M-TD3a/b). UC PLATFORM, `continue-on-error` YOK.
+  # ---------------------------------------------------------------------------
+  tersine_donus_mutanti:
+    name: Tersine donus mutanti (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: kararlar/ kaynak + cakisma/H22 + H12 derlenmemis ADR (on bir vaka, alti mutant)
+        shell: bash
+        run: python -u faz0/tersine_donus_mutanti.py 2>&1 | tee tersine-donus-cikti.txt
+      - name: tersine donus mutanti ciktisi (artefakt)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tersine-donus-${{ matrix.os }}
+          path: tersine-donus-cikti.txt
+          if-no-files-found: warn
