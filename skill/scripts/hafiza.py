@@ -6564,16 +6564,21 @@ _KARAR_DURUM_PENCERE = 30
 _KARAR_DURUM_TAVAN = 60
 
 
+def _karar_ilk_satirlar(p):
+    """Karar dosyasinin ILK 30 satiri (BOM atilmis; okunamayan dosya -> []). `_karar_durum` (`Durum`) ve `_karar_konu`
+    (`Konu`) AYNI pencereyi BU TEK yerden okur: pencere iki yerde ayri yazilirsa biri sessizce kayar."""
+    try:
+        with open(p, "rb") as f:
+            return f.read(65536).decode("utf-8", "replace").lstrip("\ufeff").split("\n")[:_KARAR_DURUM_PENCERE]
+    except OSError:
+        return []
+
+
 def _karar_durum(p):
     """' — [durum: DEGER]' — dosyanin ILK 30 satirindaki `Durum`/`Status` beyani (susler atilmis, <=60 kr,
     kirpilirsa `…` dahil <=60) ya da ' — [durum: BEYANSIZ]'. Okunamayan dosya da BEYANSIZ (sessiz bos yok).
     H4/H11 desenlerini tetikleyecek karakterler (backtick, `](`) etkisizlestirilir."""
-    try:
-        with open(p, "rb") as f:
-            satir = f.read(65536).decode("utf-8", "replace").lstrip("\ufeff").split("\n")[:_KARAR_DURUM_PENCERE]
-    except OSError:
-        satir = []
-    for s in satir:
+    for s in _karar_ilk_satirlar(p):
         m = _KARAR_DURUM_ANAHTAR.match(s.rstrip("\r"))
         if not m:
             continue
@@ -6657,12 +6662,7 @@ _KARAR_CAKISMA_DOSYA_TAVAN = 6
 
 def _karar_konu(p):
     """Karar dosyasinin ILK 30 satirindaki `Konu`/`Topic` degerinin slug'i ya da ''. Okunamayan dosya konusuz sayilir."""
-    try:
-        with open(p, "rb") as f:
-            satir = f.read(65536).decode("utf-8", "replace").lstrip("﻿").split("\n")[:_KARAR_DURUM_PENCERE]
-    except OSError:
-        return ""
-    for s in satir:
+    for s in _karar_ilk_satirlar(p):
         m = _KARAR_KONU_ANAHTAR.match(s.rstrip("\r"))
         if m:
             k = slug(m.group(1).replace("**", "").replace("__", "").replace("`", "").strip(" *_"))
