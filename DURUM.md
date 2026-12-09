@@ -1,15 +1,15 @@
 # DURUM — hafiza-kur
-**BİTTİ sayacı: 10 ✅ / 10 — LİSTE KAPALI** (origin/main = `04017a63`; yerel main ÖNDE — PUSH Onur'da)
-Son güncelleme: 8 Ara 2026 · ≤8 KB · **kapanan bölüm tek satıra iner**
+**BİTTİ sayacı: 10 ✅ / 10 — LİSTE KAPALI** (origin = `04017a63`; yerel ÖNDE — PUSH Onur'da)
+Son güncelleme: 8 Ara 2026 · ≤8KB · **kapanan bölüm tek satıra iner**
 
 ## O30-O31 (22 Eki-8 Ara) — YEREL, PUSH Onur'da · taban `04017a63`
-**Tersine dönüş (8 Ara):** K1 `kur` `kararlar/` karar kaynağı · K2 CAKISMA ADAYI + `kapi` H22 UYARI (exit aynı) · K3 H12 derlenmemiş ADR (git/mtime); `tersine_donus_mutanti` 11 vaka/6 mutant. **SINIR:** (d) gövdesi TASLAK ama `durum: kabul` ⇒ GECERLİ (kod DEĞİŞMEDİ); çakışma yalnız konu alanı olanlarda.
-**Sıradaki:** Onur push → CI (+1 iş) → Cowork kabulü. Açılış: `hafiza-kur · O32 · başla`.
-**AÇIK (E4):** 18 Kas 2026 Cursor kotası; 8 koşum + kör puanlama.
+**Tersine dönüş (8 Ara):** K1 `kur` `kararlar/` karar kaynağı · K2 CAKISMA ADAYI + `kapi` H22 UYARI (exit aynı) · K3 H12 derlenmemiş ADR (git/mtime; mtime 120 sn toleranslı, derle'den <120 sn sonraki ADR kaçar); mutant 11 vaka/6 sabotaj. **SINIR:** (d) gövdesi TASLAK ama `durum: kabul` ⇒ GECERLİ (kod DEĞİŞMEDİ); çakışma yalnız konu alanı olanlarda.
+**Sıradaki:** push → CI → Cowork kabulü. Açılış: `hafiza-kur · O32 · başla`.
+**AÇIK (E4):** Cursor kotası (18 Kas); 8 koşum + kör puanlama.
 **KESİLDİ (23 Eki, Onur kilidi):** Temiz hesapta doğal tetik — ÖLÇÜLEMEDİ (Onur hesabı anayasada adı taşıyor, gizli modda bile kirli; ikinci hesap açılmadı). Kirli hesapta 3/3 şerhli kalır.
 
 ## 🔴 SIRADAKİ İŞ — liste 10/10 KAPALI; yeni madde ONUR KİLİDİ ister
-**25 Ağu yazısı** KAPSAM DIŞI · **Deneme**: BEŞLİ PAKET kapandı, Onur kilidi bekler.
+**25 Ağu yazısı** KAPSAM DIŞI · BEŞLİ PAKET kapandı, Onur kilidi bekler.
 🔒 **Tuzak Avcısı ölçüm fixture'ı DEĞİL (6 Eyl kilidi) — gerçek-proje regresyonu YALNIZ Momentum.**
 
 ## ✅ KAPANANLAR (tek satır — ayrıntı git geçmişinde)
